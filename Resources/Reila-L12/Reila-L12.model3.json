@@ -1,10 +1,10 @@
 {
 	"Version": 3,
 	"FileReferences": {
-		"Moc": "Reila-L12.moc3",
+		"Moc": "Reila-L18.moc3",
 		"Textures": [
-			"Reila-L12.2048/texture_00.png"
+			"Reila-L18.4096/texture_00.png"
 		],
-		"DisplayInfo": "Reila-L12.cdi3.json"
+		"DisplayInfo": "Reila-L18.cdi3.json"
 	}
 }
