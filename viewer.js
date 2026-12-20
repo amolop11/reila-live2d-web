@@ -1,17 +1,19 @@
 const button = document.querySelector('#greet');
 const status = document.querySelector('#status');
-const idleExpression = [1, 1, 0, 0, 0];
+// Open L/R, smile L/R, mouth form, mouth opening. Stay on drawn keys.
+const idleExpression = [1, 1, 0, 0, 0, 0];
 const reactions = [
-  [1, 1, 1, 1, 0],       // Smile
-  [0, 1, 0, 0.5, 0],     // Left wink with a right half-smile
-  [1, 1, 0.5, 0.5, 0.5], // Smile-half eyes and O mouth
+  [1, 1, 1, 1, 0, 0],
+  [0, 1, 0, 0.5, 0, 0],
+  [1, 1, 0, 0, 0.5, 0],
+  [1, 1, 0, 0, 0, 1],
 ];
 const reactionDuration = 1050;
-const mouthFormHandoff = 0.001;
 const parameterIds = [
   'ParamAngleX', 'ParamAngleY', 'ParamMouthOpenY',
   'ParamEyeLOpen', 'ParamEyeROpen', 'ParamEyeLSmile', 'ParamEyeRSmile',
-  'ParamMouthForm',
+  'ParamMouthForm', 'ParamEyeBallX', 'ParamEyeBallY', 'ParamBrowLY', 'ParamBrowRY',
+  'ParamHairFront', 'ParamHairSide', 'ParamAngleZ', 'ParamBodyAngleZ', 'ParamBreath', 'ParamHairBack', 'ParamTailL', 'ParamTailR', 'ParamSurprise',
 ];
 
 let started;
@@ -19,10 +21,13 @@ let nextBlink;
 let reaction;
 let nextReaction = 0;
 let previousExpression = idleExpression;
+let surprise = 0;
 let parameterIndexes;
 let bounds;
-let motionMeshes;
+
 let phase = 0;
+let gaze = { x: 0, y: 0, next: 0 };
+let accent = [0, 0, 0, 0];
 
 const blinkGap = () => 2700 + Math.random() * 2700;
 
@@ -41,10 +46,44 @@ button.addEventListener('click', () => {
   reaction = {
     started: performance.now(),
     target: reactions[nextReaction],
-    from: previousExpression,
+    from: previousExpression, fromSurprise: surprise,
+    accent,
   };
   nextReaction = (nextReaction + 1) % reactions.length;
 });
+
+function look(now) {
+  if (now >= gaze.next) {
+    const away = Math.abs(gaze.x) > .19 || Math.abs(gaze.y) > .12;
+    const focus = away && Math.random() < .8;
+    gaze = {
+      fromX: gaze.x, fromY: gaze.y, start: now,
+      x: (Math.random() * 2 - 1) * (focus ? .06 : .42),
+      y: (Math.random() * 2 - 1) * (focus ? .04 : .23),
+      travel: 95 + 80 * Math.random(),
+      next: now + (focus ? 1350 : 670) + 1700 * Math.random(),
+    };
+  }
+  const f = smoothRise((now - gaze.start) / gaze.travel);
+  return [gaze.fromX + (gaze.x - gaze.fromX) * f, gaze.fromY + (gaze.y - gaze.fromY) * f];
+}
+
+// Expose one drawing per eye. Stage the half drawing on the way in and out,
+// then offset the lip change slightly from the lids. No interpolated outlines.
+function expressionAt({ from, target }, ms) {
+  if (ms < 34) return from;
+  const [openL, openR, smileL, smileR, form, fang] = target;
+  const middle = ms < 94 || ms >= 895;
+  const lips = ms >= 120 && ms < (fang ? 970 : 850);
+  if (ms >= 970) return idleExpression;
+  return [
+    middle && !openL ? .5 : openL,
+    openR,
+    middle && smileL === 1 ? .5 : smileL,
+    middle && smileR === 1 ? .5 : smileR,
+    lips ? form : 0, lips ? fang : 0,
+  ];
+}
 
 export function applyLivingPose(model) {
   const now = performance.now();
@@ -53,72 +92,50 @@ export function applyLivingPose(model) {
     nextBlink = now + blinkGap();
     parameterIndexes = parameterIds.map(id => model._model.parameters.ids.indexOf(id));
   }
-
   if (reaction && now - reaction.started >= reactionDuration) {
     reaction = undefined;
     nextBlink = now + blinkGap();
   }
   if (now - nextBlink >= 180) nextBlink = now + blinkGap();
-
   phase = (now - started) / 1000;
   const open = blinkOpenness(now - nextBlink);
-  let expression = [open, open, 0, 0, 0];
+  let expression = [open, open, 0, 0, 0, 0];
+  const [gx, gy] = look(now);
+  accent = [0, 0, 0, 0];
   if (reaction) {
-    const elapsed = now - reaction.started;
-    const enter = smoothRise(elapsed / 160);
-    const exit = smoothRise((reactionDuration - elapsed) / 280);
-    expression = reaction.target.map((target, i) => {
-      const blend = reaction.from[i] + (target - reaction.from[i]) * enter;
-      return idleExpression[i] + (blend - idleExpression[i]) * exit;
-    });
+    const ms = now - reaction.started;
+    expression = expressionAt(reaction, ms);
+    const enter = smoothRise(ms / 185);
+    const exit = smoothRise((reactionDuration - ms) / 300);
+    const [left, right] = [[.26, .26], [-.15, .35], [.55, .55], [.18, .24]][reactions.indexOf(reaction.target)];
+    const nod = smoothRise(ms / 220) * (1 - smoothRise((ms - 220) / 400));
+    const amount = reaction.target[4] ? 1.8 : -2.1;
+    accent = [left * enter * exit, right * enter * exit, enter * exit, amount * nod]
+      .map((value,i) => value + reaction.accent[i] * (1 - enter));
   }
-
   previousExpression = expression;
-  const pose = [6 * Math.sin(phase * 0.86), 3.5 * Math.sin(phase * 0.67), 0, ...expression];
-  // L15: positive values below the first key otherwise retain Mouth Open.
-  if (pose[7] > 0) pose[7] = Math.max(mouthFormHandoff, pose[7]);
+  // Ease into each turn and let the vertical follow-through arrive later.
+  const turn = phase * .80 + .22 * Math.sin(phase * .59);
+  const sweep = Math.sin(turn);
+  const x = 5.7 * sweep * (1.22 - .22 * sweep * sweep) + .55 * Math.sin(phase * 1.28);
+  const y = 2.85 * Math.sin(.66 * phase) + .68 * Math.sin(2 * turn - .45) + accent[3];
+  const attention = 1 - accent[2];
+  const brow = .068 * Math.sin(phase * 1.37) + .045 * Math.sin(phase * .61);
+  const front = .67 * Math.sin(phase * 1.49 - .7) + .27 * Math.sin(turn - .44);
+  const side = .73 * Math.sin(phase * 1.24 - 1.18) + .23 * Math.sin(turn - .82);
+  // Clear any residual Z channels set by the SDK breath/look scheduler.
+  const age = reaction ? now - reaction.started : Infinity;
+  surprise = age < 34 ? (reaction.fromSurprise || 0) :
+    Number(Boolean(reaction?.target[4]) && age >= 94 && age < 970);
+  const pose = [x, y, expression[5], ...expression.slice(0,5),
+    gx * attention, gy * attention, brow + accent[0], brow + accent[1], front, side, 0, 0,
+    (1-Math.cos(phase*2*Math.PI/4.8))/2, Math.sin(phase*2*Math.PI/5.6),
+    Math.sin(phase*2*Math.PI/5.6-.32), Math.sin(phase*2*Math.PI/5.6-1.28), surprise];
   parameterIndexes.forEach((index, slot) => model.setParameterValueByIndex(index, pose[slot]));
 }
 
 export function drawWithIdleMotion(coreModel, draw) {
-  const { ids, vertexPositions } = coreModel.drawables;
-  if (!motionMeshes) {
-    // L25's twin-tails share the back-hair mesh. The upper region holds the roots.
-    motionMeshes = ['topwear', 'ArtMesh13'].map(id => {
-      const index = ids.indexOf(id);
-      return { index, original: new Float32Array(vertexPositions[index].length) };
-    });
-  }
-
-  const [topwear, hair] = motionMeshes;
-  const torso = vertexPositions[topwear.index];
-  const tails = vertexPositions[hair.index];
-  topwear.original.set(torso);
-  hair.original.set(tails);
-
-  const breath = 0.0024 * (1 - Math.cos(phase * 2 * Math.PI / 4.8)) / 2;
-  for (let i = 0; i < torso.length; i += 2) {
-    const y = torso[i + 1];
-    // Keep the collar and waist anchored while lifting the chest.
-    torso[i + 1] += breath * smoothRise((0.285 - y) / 0.09) * smoothRise((y - 0.13) / 0.075);
-  }
-
-  for (let i = 0; i < tails.length; i += 2) {
-    const x = tails[i];
-    const y = tails[i + 1];
-    const weight = smoothRise((0.27 - y) / 0.29) * smoothRise((Math.abs(x) - 0.048) / 0.075);
-    const swing = phase * 2 * Math.PI / 5.6 - 0.8 * weight + Math.sign(x) * 0.48;
-    tails[i] += 0.0052 * weight * Math.sin(swing);
-    tails[i + 1] += 0.0014 * weight * Math.sin(swing - 0.8);
-  }
-
-  // Restore the Core buffers after WebGL consumes them so motion never accumulates.
-  try {
     draw();
-  } finally {
-    torso.set(topwear.original);
-    tails.set(hair.original);
-  }
 }
 
 export function framePortrait(matrix, canvas, coreModel) {

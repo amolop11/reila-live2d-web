@@ -1,0 +1,10 @@
+{
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "Reila-L35.moc3",
+    "Textures": [
+      "Reila-L35.4096/texture_00.png"
+    ],
+    "DisplayInfo": "Reila-L35.cdi3.json"
+  }
+}

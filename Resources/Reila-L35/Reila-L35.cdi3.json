@@ -1,0 +1,301 @@
+{
+  "Version": 3,
+  "Parameters": [
+    {
+      "Id": "ParamAngleX",
+      "GroupId": "",
+      "Name": "AngleX"
+    },
+    {
+      "Id": "ParamAngleY",
+      "GroupId": "",
+      "Name": "AngleY"
+    },
+    {
+      "Id": "ParamAngleZ",
+      "GroupId": "",
+      "Name": "AngleZ"
+    },
+    {
+      "Id": "ParamBodyAngleZ",
+      "GroupId": "",
+      "Name": "BodyAngleZ"
+    },
+    {
+      "Id": "ParamEyeLOpen",
+      "GroupId": "",
+      "Name": "EyeLOpen"
+    },
+    {
+      "Id": "ParamEyeLSmile",
+      "GroupId": "",
+      "Name": "EyeLSmile"
+    },
+    {
+      "Id": "ParamEyeROpen",
+      "GroupId": "",
+      "Name": "EyeROpen"
+    },
+    {
+      "Id": "ParamEyeRSmile",
+      "GroupId": "",
+      "Name": "EyeRSmile"
+    },
+    {
+      "Id": "ParamMouthOpenY",
+      "GroupId": "",
+      "Name": "MouthOpenY"
+    },
+    {
+      "Id": "ParamMouthForm",
+      "GroupId": "",
+      "Name": "MouthForm"
+    },
+    {
+      "Id": "ParamEyeBallX",
+      "GroupId": "",
+      "Name": "EyeBallX"
+    },
+    {
+      "Id": "ParamEyeBallY",
+      "GroupId": "",
+      "Name": "EyeBallY"
+    },
+    {
+      "Id": "ParamBrowLY",
+      "GroupId": "",
+      "Name": "BrowLY"
+    },
+    {
+      "Id": "ParamBrowRY",
+      "GroupId": "",
+      "Name": "BrowRY"
+    },
+    {
+      "Id": "ParamHairFront",
+      "GroupId": "",
+      "Name": "HairFront"
+    },
+    {
+      "Id": "ParamHairSide",
+      "GroupId": "",
+      "Name": "HairSide"
+    },
+    {
+      "Id": "ParamHairBack",
+      "GroupId": "",
+      "Name": "HairBack"
+    },
+    {
+      "Id": "ParamTailL",
+      "GroupId": "",
+      "Name": "TailL"
+    },
+    {
+      "Id": "ParamTailR",
+      "GroupId": "",
+      "Name": "TailR"
+    },
+    {
+      "Id": "ParamBreath",
+      "GroupId": "",
+      "Name": "Breath"
+    },
+    {
+      "Id": "ParamSurprise",
+      "GroupId": "",
+      "Name": "Surprise"
+    }
+  ],
+  "ParameterGroups": [],
+  "Parts": [
+    {
+      "Id": "PartBackHair",
+      "Name": "BackHair"
+    },
+    {
+      "Id": "PartTailR",
+      "Name": "TailR"
+    },
+    {
+      "Id": "PartTailL",
+      "Name": "TailL"
+    },
+    {
+      "Id": "PartLegR",
+      "Name": "LegR"
+    },
+    {
+      "Id": "PartGarterR",
+      "Name": "GarterR"
+    },
+    {
+      "Id": "PartTattooR",
+      "Name": "TattooR"
+    },
+    {
+      "Id": "PartLegWarmerR",
+      "Name": "LegWarmerR"
+    },
+    {
+      "Id": "PartShoeR",
+      "Name": "ShoeR"
+    },
+    {
+      "Id": "PartLegL",
+      "Name": "LegL"
+    },
+    {
+      "Id": "PartStockingL",
+      "Name": "StockingL"
+    },
+    {
+      "Id": "PartLegWarmerL",
+      "Name": "LegWarmerL"
+    },
+    {
+      "Id": "PartShoeL",
+      "Name": "ShoeL"
+    },
+    {
+      "Id": "PartNeck",
+      "Name": "Neck"
+    },
+    {
+      "Id": "PartHandR",
+      "Name": "HandR"
+    },
+    {
+      "Id": "PartArmR",
+      "Name": "ArmR"
+    },
+    {
+      "Id": "PartHandL",
+      "Name": "HandL"
+    },
+    {
+      "Id": "PartArmL",
+      "Name": "ArmL"
+    },
+    {
+      "Id": "PartTorso",
+      "Name": "Torso"
+    },
+    {
+      "Id": "PartTop",
+      "Name": "Top"
+    },
+    {
+      "Id": "PartSkirt",
+      "Name": "Skirt"
+    },
+    {
+      "Id": "PartBelt",
+      "Name": "Belt"
+    },
+    {
+      "Id": "PartFace",
+      "Name": "Face"
+    },
+    {
+      "Id": "PartFringe",
+      "Name": "Fringe"
+    },
+    {
+      "Id": "PartLockR",
+      "Name": "LockR"
+    },
+    {
+      "Id": "PartLockL",
+      "Name": "LockL"
+    },
+    {
+      "Id": "PartNose",
+      "Name": "Nose"
+    },
+    {
+      "Id": "PartMouthRest",
+      "Name": "MouthRest"
+    },
+    {
+      "Id": "PartMouthFang",
+      "Name": "MouthFang"
+    },
+    {
+      "Id": "PartMouthO",
+      "Name": "MouthO"
+    },
+    {
+      "Id": "PartEyeWhiteR",
+      "Name": "EyeWhiteR"
+    },
+    {
+      "Id": "PartEyeIrisR",
+      "Name": "EyeIrisR"
+    },
+    {
+      "Id": "PartEyeInkR",
+      "Name": "EyeInkR"
+    },
+    {
+      "Id": "PartEyeBlinkR",
+      "Name": "EyeBlinkR"
+    },
+    {
+      "Id": "PartEyeSmileR",
+      "Name": "EyeSmileR"
+    },
+    {
+      "Id": "PartEyeHalfR",
+      "Name": "EyeHalfR"
+    },
+    {
+      "Id": "PartEyeSmileHalfR",
+      "Name": "EyeSmileHalfR"
+    },
+    {
+      "Id": "PartEyeSurpriseR",
+      "Name": "EyeSurpriseR"
+    },
+    {
+      "Id": "PartBrowR",
+      "Name": "BrowR"
+    },
+    {
+      "Id": "PartEyeWhiteL",
+      "Name": "EyeWhiteL"
+    },
+    {
+      "Id": "PartEyeIrisL",
+      "Name": "EyeIrisL"
+    },
+    {
+      "Id": "PartEyeInkL",
+      "Name": "EyeInkL"
+    },
+    {
+      "Id": "PartEyeBlinkL",
+      "Name": "EyeBlinkL"
+    },
+    {
+      "Id": "PartEyeSmileL",
+      "Name": "EyeSmileL"
+    },
+    {
+      "Id": "PartEyeHalfL",
+      "Name": "EyeHalfL"
+    },
+    {
+      "Id": "PartEyeSmileHalfL",
+      "Name": "EyeSmileHalfL"
+    },
+    {
+      "Id": "PartEyeSurpriseL",
+      "Name": "EyeSurpriseL"
+    },
+    {
+      "Id": "PartBrowL",
+      "Name": "BrowL"
+    }
+  ]
+}

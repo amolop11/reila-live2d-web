@@ -1,2 +1,6 @@
 * text=auto eol=lf
-Resources/Reila-L12/** -text
+Resources/Reila-L35/** -text
+index.html -text
+viewer.js -text
+cubism-viewer.js -text
+style.css -text
